@@ -26,6 +26,15 @@ interface UploadedMedia {
   type: "image" | "video";
 }
 
+const CATEGORY_MODEL_PLACEHOLDERS: Record<ProductCategory, string> = {
+  drones: "e.g. DJI Inspire 3 Combo, Matrice 350 RTK, Mavic 3 Pro",
+  cameras: "e.g. Sony FX6, FX3 Cinema Line, ARRI Alexa Mini LF",
+  lenses: "e.g. Cooke SP3 Prime Set, ZEISS Supreme Prime, Angénieux EZ-1",
+  photography: "e.g. Profoto Pro-11 2400 AirTTL, Aputure Electro Storm CS15",
+  gimbals: "e.g. DJI Ronin 4D 8K, DJI RS 4 Pro, Freefly MōVI Pro",
+  video: "e.g. Teradek Bolt 4K 1500, SmallHD Cine 13, Atomos Shogun Ultra",
+};
+
 function SellFormContent() {
   const searchParams = useSearchParams();
   const categoryParam = searchParams.get("category") as ProductCategory | null;
@@ -34,12 +43,13 @@ function SellFormContent() {
   const [tier, setTier] = useState<SellConditionTier>("open-box");
 
   // Basic Information
-  const [category, setCategory] = useState<ProductCategory>(
+  const initialCategory: ProductCategory =
     categoryParam && ["drones", "cameras", "lenses", "photography", "gimbals", "video"].includes(categoryParam)
       ? categoryParam
-      : "cameras"
-  );
-  const [brand, setBrand] = useState("Sony");
+      : "cameras";
+
+  const [category, setCategory] = useState<ProductCategory>(initialCategory);
+  const [brand, setBrand] = useState(CATEGORY_BRANDS[initialCategory]?.[0] || "Sony");
   const [customBrand, setCustomBrand] = useState("");
   const [model, setModel] = useState("");
   const [purchaseDate, setPurchaseDate] = useState("");
@@ -57,7 +67,10 @@ function SellFormContent() {
   const [warrantyStatus, setWarrantyStatus] = useState("Full Official Manufacturer Warranty");
   const [packagingCondition, setPackagingCondition] = useState("Factory Sealed / Pristine");
 
-  // Option 2 & 3: Open Box & Pre-Owned
+  // Option 2: Open Box
+  const [openBoxOrigin, setOpenBoxOrigin] = useState("Showroom Display Unit (Zero Field Use)");
+
+  // Option 3: Pre-Owned
   const [usageDescription, setUsageDescription] = useState("");
   const [physicalCondition, setPhysicalCondition] = useState("Flawless / Mint Condition");
   const [functionalCondition, setFunctionalCondition] = useState("100% Operational & Calibrated");
@@ -85,18 +98,20 @@ function SellFormContent() {
     message: string;
   } | null>(null);
 
-  useEffect(() => {
-    if (categoryParam && ["drones", "cameras", "lenses", "photography", "gimbals", "video"].includes(categoryParam)) {
-      setCategory(categoryParam);
-    }
-  }, [categoryParam]);
-
-  useEffect(() => {
-    const brands = CATEGORY_BRANDS[category];
-    if (brands && brands.length > 0) {
+  const handleCategoryChange = (newCat: ProductCategory) => {
+    setCategory(newCat);
+    const brands = CATEGORY_BRANDS[newCat] || [];
+    if (brands.length > 0) {
       setBrand(brands[0]);
     }
-  }, [category]);
+    setCustomBrand("");
+  };
+
+  useEffect(() => {
+    if (categoryParam && ["drones", "cameras", "lenses", "photography", "gimbals", "video"].includes(categoryParam)) {
+      handleCategoryChange(categoryParam);
+    }
+  }, [categoryParam]);
 
   const handleFiles = (files: FileList | null) => {
     if (!files) return;
@@ -262,68 +277,152 @@ function SellFormContent() {
 
           {/* Three Separate Selling Options */}
           <div className="space-y-3">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-gray-700">
-              Select Selling Option
-            </h2>
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-gray-700">
+                Select Selling Option *
+              </h2>
+              <span className="text-xs font-semibold text-gray-900 bg-gray-100 px-3 py-1 border border-gray-300">
+                Current Mode: <span className="uppercase text-black underline underline-offset-2">{tier.replace("-", " ")}</span>
+              </span>
+            </div>
+
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <button
                 type="button"
                 onClick={() => setTier("sealed-pack")}
-                className={`p-4 text-left border transition-colors ${
+                className={`p-4 text-left border-2 transition-all relative flex flex-col justify-between ${
                   tier === "sealed-pack"
-                    ? "border-black bg-gray-50 text-black"
-                    : "border-gray-200 text-gray-600 hover:border-gray-400"
+                    ? "border-black bg-black text-white shadow-lg ring-2 ring-black/20"
+                    : "border-gray-200 bg-white text-gray-800 hover:border-gray-400 hover:bg-gray-50/50"
                 }`}
               >
-                <div className="text-xs font-bold uppercase text-gray-500">Option 1</div>
-                <div className="text-sm font-bold text-gray-950 mt-1">Sealed Pack / Brand New</div>
-                <div className="text-xs text-gray-500 mt-1">Factory unopened box with original seals.</div>
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 ${
+                      tier === "sealed-pack" ? "bg-white text-black" : "bg-gray-100 text-gray-600"
+                    }`}>
+                      Option 1
+                    </span>
+                    {tier === "sealed-pack" ? (
+                      <span className="flex items-center gap-1 text-[11px] text-emerald-400 font-bold">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                        Selected
+                      </span>
+                    ) : (
+                      <span className="w-3.5 h-3.5 rounded-full border border-gray-300" />
+                    )}
+                  </div>
+                  <div className={`text-base font-bold ${tier === "sealed-pack" ? "text-white" : "text-gray-950"}`}>
+                    Sealed Pack / Brand New
+                  </div>
+                  <div className={`text-xs mt-1 leading-relaxed ${tier === "sealed-pack" ? "text-gray-300" : "text-gray-500"}`}>
+                    Factory unopened box with original manufacturer seals 100% intact.
+                  </div>
+                </div>
+                <div className={`mt-3 pt-2 border-t text-[11px] font-medium ${
+                  tier === "sealed-pack" ? "border-gray-800 text-gray-300" : "border-gray-100 text-gray-400"
+                }`}>
+                  Highest valuation tier
+                </div>
               </button>
 
               <button
                 type="button"
                 onClick={() => setTier("open-box")}
-                className={`p-4 text-left border transition-colors ${
+                className={`p-4 text-left border-2 transition-all relative flex flex-col justify-between ${
                   tier === "open-box"
-                    ? "border-black bg-gray-50 text-black"
-                    : "border-gray-200 text-gray-600 hover:border-gray-400"
+                    ? "border-black bg-black text-white shadow-lg ring-2 ring-black/20"
+                    : "border-gray-200 bg-white text-gray-800 hover:border-gray-400 hover:bg-gray-50/50"
                 }`}
               >
-                <div className="text-xs font-bold uppercase text-gray-500">Option 2</div>
-                <div className="text-sm font-bold text-gray-950 mt-1">Open Box / Demo Unit</div>
-                <div className="text-xs text-gray-500 mt-1">Opened for testing or display, unused/mint.</div>
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 ${
+                      tier === "open-box" ? "bg-white text-black" : "bg-gray-100 text-gray-600"
+                    }`}>
+                      Option 2
+                    </span>
+                    {tier === "open-box" ? (
+                      <span className="flex items-center gap-1 text-[11px] text-emerald-400 font-bold">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                        Selected
+                      </span>
+                    ) : (
+                      <span className="w-3.5 h-3.5 rounded-full border border-gray-300" />
+                    )}
+                  </div>
+                  <div className={`text-base font-bold ${tier === "open-box" ? "text-white" : "text-gray-950"}`}>
+                    Open Box / Demo Unit
+                  </div>
+                  <div className={`text-xs mt-1 leading-relaxed ${tier === "open-box" ? "text-gray-300" : "text-gray-500"}`}>
+                    Box unsealed for showroom display or testing, 0 hours field use, mint condition.
+                  </div>
+                </div>
+                <div className={`mt-3 pt-2 border-t text-[11px] font-medium ${
+                  tier === "open-box" ? "border-gray-800 text-gray-300" : "border-gray-100 text-gray-400"
+                }`}>
+                  Pristine demo equipment
+                </div>
               </button>
 
               <button
                 type="button"
                 onClick={() => setTier("pre-owned")}
-                className={`p-4 text-left border transition-colors ${
+                className={`p-4 text-left border-2 transition-all relative flex flex-col justify-between ${
                   tier === "pre-owned"
-                    ? "border-black bg-gray-50 text-black"
-                    : "border-gray-200 text-gray-600 hover:border-gray-400"
+                    ? "border-black bg-black text-white shadow-lg ring-2 ring-black/20"
+                    : "border-gray-200 bg-white text-gray-800 hover:border-gray-400 hover:bg-gray-50/50"
                 }`}
               >
-                <div className="text-xs font-bold uppercase text-gray-500">Option 3</div>
-                <div className="text-sm font-bold text-gray-950 mt-1">Pre-Owned Equipment</div>
-                <div className="text-xs text-gray-500 mt-1">Used camera, optics, or drone equipment.</div>
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 ${
+                      tier === "pre-owned" ? "bg-white text-black" : "bg-gray-100 text-gray-600"
+                    }`}>
+                      Option 3
+                    </span>
+                    {tier === "pre-owned" ? (
+                      <span className="flex items-center gap-1 text-[11px] text-emerald-400 font-bold">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                        Selected
+                      </span>
+                    ) : (
+                      <span className="w-3.5 h-3.5 rounded-full border border-gray-300" />
+                    )}
+                  </div>
+                  <div className={`text-base font-bold ${tier === "pre-owned" ? "text-white" : "text-gray-950"}`}>
+                    Pre-Owned Equipment
+                  </div>
+                  <div className={`text-xs mt-1 leading-relaxed ${tier === "pre-owned" ? "text-gray-300" : "text-gray-500"}`}>
+                    Used production camera, cine lenses, gimbals, lighting, or drone systems.
+                  </div>
+                </div>
+                <div className={`mt-3 pt-2 border-t text-[11px] font-medium ${
+                  tier === "pre-owned" ? "border-gray-800 text-gray-300" : "border-gray-100 text-gray-400"
+                }`}>
+                  Instant payout based on condition
+                </div>
               </button>
             </div>
           </div>
 
           {/* Equipment Details */}
-          <div className="border border-gray-200 bg-white p-6 space-y-4">
-            <div className="border-b border-gray-100 pb-3">
-              <span className="text-xs font-bold text-gray-400 uppercase">Section 1</span>
-              <h3 className="text-lg font-bold text-gray-950">Hardware Details</h3>
+          <div className="border border-gray-200 bg-white p-6 space-y-5">
+            <div className="border-b border-gray-100 pb-3 flex items-center justify-between">
+              <div>
+                <span className="text-xs font-bold text-gray-400 uppercase">Section 1</span>
+                <h3 className="text-lg font-bold text-gray-950">Hardware Details</h3>
+              </div>
+              <span className="text-xs text-gray-500 font-medium">Step 1 of 4</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="space-y-1">
-                <label className="text-xs font-medium text-gray-700">Category *</label>
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-gray-800">Category *</label>
                 <select
                   value={category}
-                  onChange={(e) => setCategory(e.target.value as ProductCategory)}
-                  className="w-full border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-black focus:outline-none"
+                  onChange={(e) => handleCategoryChange(e.target.value as ProductCategory)}
+                  className="w-full border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 font-medium focus:border-black focus:outline-none"
                 >
                   <option value="drones">Drones & Aerial Systems</option>
                   <option value="cameras">Cameras & Imaging</option>
@@ -334,14 +433,20 @@ function SellFormContent() {
                 </select>
               </div>
 
-              <div className="space-y-1">
-                <label className="text-xs font-medium text-gray-700">Brand *</label>
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold text-gray-800">Brand *</label>
+                  <span className="text-[11px] text-gray-500">{(CATEGORY_BRANDS[category] || []).length} brands</span>
+                </div>
                 <select
                   value={brand}
-                  onChange={(e) => setBrand(e.target.value)}
-                  className="w-full border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-black focus:outline-none"
+                  onChange={(e) => {
+                    setBrand(e.target.value);
+                    if (e.target.value !== "Other") setCustomBrand("");
+                  }}
+                  className="w-full border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 font-medium focus:border-black focus:outline-none"
                 >
-                  {CATEGORY_BRANDS[category].map((b) => (
+                  {(CATEGORY_BRANDS[category] || []).map((b) => (
                     <option key={b} value={b}>
                       {b}
                     </option>
@@ -349,12 +454,12 @@ function SellFormContent() {
                 </select>
               </div>
 
-              <div className="space-y-1">
-                <label className="text-xs font-medium text-gray-700">Exact Model *</label>
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-gray-800">Exact Model *</label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. DJI Inspire 3 or Sony FX6"
+                  placeholder={CATEGORY_MODEL_PLACEHOLDERS[category] || "e.g. Model name"}
                   value={model}
                   onChange={(e) => setModel(e.target.value)}
                   className="w-full border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-black focus:outline-none"
@@ -362,9 +467,49 @@ function SellFormContent() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            {/* Quick Brand selection chips for rapid click */}
+            <div className="space-y-1 pt-1">
+              <span className="text-[11px] font-medium text-gray-500">
+                Quick-Select Brand for {category.toUpperCase()}:
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {(CATEGORY_BRANDS[category] || []).map((b) => (
+                  <button
+                    key={b}
+                    type="button"
+                    onClick={() => {
+                      setBrand(b);
+                      if (b !== "Other") setCustomBrand("");
+                    }}
+                    className={`px-2.5 py-1 text-xs font-medium border transition-colors ${
+                      brand === b
+                        ? "border-black bg-black text-white shadow-sm"
+                        : "border-gray-200 bg-gray-50 text-gray-700 hover:border-gray-400 hover:bg-white"
+                    }`}
+                  >
+                    {b}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {brand === "Other" && (
+              <div className="space-y-1 p-3 bg-gray-50 border border-gray-200">
+                <label className="text-xs font-medium text-gray-700">Specify Custom Manufacturer / Brand *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Enter custom brand name"
+                  value={customBrand}
+                  onChange={(e) => setCustomBrand(e.target.value)}
+                  className="w-full border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-black focus:outline-none bg-white"
+                />
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-gray-100">
               <div className="space-y-1">
-                <label className="text-xs font-medium text-gray-700">Purchase Date (Approx.)</label>
+                <label className="text-xs font-medium text-gray-700">Original Purchase Date (Approx.)</label>
                 <input
                   type="date"
                   value={purchaseDate}
@@ -389,28 +534,37 @@ function SellFormContent() {
 
           {/* Condition & Verification */}
           <div className="border border-gray-200 bg-white p-6 space-y-4">
-            <div className="border-b border-gray-100 pb-3">
-              <span className="text-xs font-bold text-gray-400 uppercase">Section 2</span>
-              <h3 className="text-lg font-bold text-gray-950">Condition & Documents</h3>
+            <div className="border-b border-gray-100 pb-3 flex items-center justify-between">
+              <div>
+                <span className="text-xs font-bold text-gray-400 uppercase">Section 2</span>
+                <h3 className="text-lg font-bold text-gray-950">
+                  {tier === "sealed-pack" && "Sealed Pack Verification & Warranty"}
+                  {tier === "open-box" && "Open Box & Demo Inspection"}
+                  {tier === "pre-owned" && "Pre-Owned Condition & Service History"}
+                </h3>
+              </div>
+              <span className="text-xs font-semibold px-2.5 py-1 bg-black text-white uppercase text-[10px] tracking-wider">
+                {tier.replace("-", " ")}
+              </span>
             </div>
 
-            {/* Option 1 fields */}
+            {/* Option 1: Sealed Pack */}
             {tier === "sealed-pack" && (
               <div className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="p-3 border border-gray-200 bg-gray-50 space-y-1.5">
-                    <span className="text-xs font-medium text-gray-700">Manufacturer Seal Intact?</span>
-                    <div className="flex gap-4 text-xs">
-                      <label className="flex items-center gap-1.5">
+                    <span className="text-xs font-medium text-gray-700">Manufacturer Seal Intact? *</span>
+                    <div className="flex gap-4 text-xs pt-1">
+                      <label className="flex items-center gap-1.5 cursor-pointer font-medium text-gray-900">
                         <input
                           type="radio"
                           name="seal"
                           checked={sealIntact}
                           onChange={() => setSealIntact(true)}
                         />
-                        <span>Yes, Intact</span>
+                        <span>Yes, 100% Intact</span>
                       </label>
-                      <label className="flex items-center gap-1.5">
+                      <label className="flex items-center gap-1.5 cursor-pointer font-medium text-gray-900">
                         <input
                           type="radio"
                           name="seal"
@@ -423,25 +577,25 @@ function SellFormContent() {
                   </div>
 
                   <div className="p-3 border border-gray-200 bg-gray-50 space-y-1.5">
-                    <span className="text-xs font-medium text-gray-700">Has Box Ever Been Opened?</span>
-                    <div className="flex gap-4 text-xs">
-                      <label className="flex items-center gap-1.5">
+                    <span className="text-xs font-medium text-gray-700">Has Box Ever Been Opened? *</span>
+                    <div className="flex gap-4 text-xs pt-1">
+                      <label className="flex items-center gap-1.5 cursor-pointer font-medium text-gray-900">
                         <input
                           type="radio"
                           name="opened"
                           checked={!boxEverOpened}
                           onChange={() => setBoxEverOpened(false)}
                         />
-                        <span>Never Opened</span>
+                        <span>Never Opened (Factory Sealed)</span>
                       </label>
-                      <label className="flex items-center gap-1.5">
+                      <label className="flex items-center gap-1.5 cursor-pointer font-medium text-gray-900">
                         <input
                           type="radio"
                           name="opened"
                           checked={boxEverOpened}
                           onChange={() => setBoxEverOpened(true)}
                         />
-                        <span>Yes, Opened</span>
+                        <span>Yes, Opened Once</span>
                       </label>
                     </div>
                   </div>
@@ -469,8 +623,8 @@ function SellFormContent() {
                       className="w-full border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-black focus:outline-none"
                     >
                       <option value="Full Official Manufacturer Warranty">Full Unregistered Warranty</option>
-                      <option value="Active Official Warranty">Active Warranty</option>
-                      <option value="Expired Warranty">Expired Warranty</option>
+                      <option value="Active Official Warranty">Active Registered Warranty</option>
+                      <option value="Expired Warranty">Expired / Grey Market</option>
                     </select>
                   </div>
 
@@ -490,22 +644,26 @@ function SellFormContent() {
               </div>
             )}
 
-            {/* Option 2 & 3 fields */}
-            {tier !== "sealed-pack" && (
+            {/* Option 2: Open Box */}
+            {tier === "open-box" && (
               <div className="space-y-4">
+                <div className="p-3 bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                  <strong>Open Box Standard:</strong> Equipment has been unboxed for demo, display, or customs inspection, but remains in unused or mint cosmetic condition.
+                </div>
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <label className="text-xs font-medium text-gray-700">
-                      Usage Details (Hours or Shutter Count) *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. Under 10 hours runtime or ~30,000 actuations"
-                      value={usageDescription}
-                      onChange={(e) => setUsageDescription(e.target.value)}
+                    <label className="text-xs font-medium text-gray-700">Open Box Reason / Origin *</label>
+                    <select
+                      value={openBoxOrigin}
+                      onChange={(e) => setOpenBoxOrigin(e.target.value)}
                       className="w-full border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-black focus:outline-none"
-                    />
+                    >
+                      <option value="Showroom Display Unit (Zero Field Use)">Showroom Display Unit (Zero Field Use)</option>
+                      <option value="Customer Return - Box Opened Only">Customer Return - Box Opened Only</option>
+                      <option value="Opened for Customs / Import Verification">Opened for Customs / Import Verification</option>
+                      <option value="Review / Photography Demo">Review / Unboxing Demo Unit</option>
+                    </select>
                   </div>
 
                   <div className="space-y-1">
@@ -515,22 +673,111 @@ function SellFormContent() {
                       onChange={(e) => setPhysicalCondition(e.target.value)}
                       className="w-full border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-black focus:outline-none"
                     >
-                      <option value="Flawless / Mint Condition">Flawless / Mint (No marks)</option>
-                      <option value="Minor Micro-Marks / Normal Studio Wear">Minor Micro-Marks</option>
-                      <option value="Visible Cosmetic Scuffs">Visible Scuffs (Fully Functional)</option>
+                      <option value="Flawless / Mint Condition">Flawless / Pristine Mint (10/10)</option>
+                      <option value="Minor Micro-Marks / Normal Studio Wear">Near Mint (9.5/10 - Only minor handling marks)</option>
                     </select>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="space-y-1">
-                    <label className="text-xs font-medium text-gray-700">Functional Condition</label>
+                    <label className="text-xs font-medium text-gray-700">Functional Testing</label>
                     <select
                       value={functionalCondition}
                       onChange={(e) => setFunctionalCondition(e.target.value)}
                       className="w-full border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-black focus:outline-none"
                     >
                       <option value="100% Operational & Calibrated">100% Operational & Calibrated</option>
+                      <option value="Tested working">Tested Working Normal</option>
+                    </select>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-xs font-medium text-gray-700">Invoice Status</label>
+                    <select
+                      value={invoiceStatus}
+                      onChange={(e) => setInvoiceStatus(e.target.value)}
+                      className="w-full border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-black focus:outline-none"
+                    >
+                      <option value="Original GST Invoice Available">Original GST Invoice Available</option>
+                      <option value="Retail Bill Available">Retail Bill Available</option>
+                      <option value="Expired / No Bill">Expired / No Bill</option>
+                    </select>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-xs font-medium text-gray-700">Packaging & Inserts</label>
+                    <select
+                      value={packagingCondition}
+                      onChange={(e) => setPackagingCondition(e.target.value)}
+                      className="w-full border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-black focus:outline-none"
+                    >
+                      <option value="Complete Original Box & Inserts">Complete Original Box & Inserts</option>
+                      <option value="Original Box with Minor Wear">Original Box with Minor Wear</option>
+                      <option value="Repackaged in Safe Box">Repackaged in Safe Box</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-gray-700">Included Accessories *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. All factory cables, power supply, manual, top handle, original strap"
+                    value={accessoriesIncluded}
+                    onChange={(e) => setAccessoriesIncluded(e.target.value)}
+                    className="w-full border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-black focus:outline-none"
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Option 3: Pre-Owned */}
+            {tier === "pre-owned" && (
+              <div className="space-y-4">
+                <div className="p-3 bg-zinc-100 border border-zinc-200 text-xs text-zinc-800">
+                  <strong>Pre-Owned Diagnostics:</strong> Please declare true shutter count, operating hours, and cosmetic blemishes to receive an accurate, instant valuation.
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1">
+                    <label className="text-xs font-medium text-gray-700">
+                      Usage Details (Operating Hours or Shutter Count) *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. ~24,000 shutter actuations or ~150 operational hours"
+                      value={usageDescription}
+                      onChange={(e) => setUsageDescription(e.target.value)}
+                      className="w-full border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-black focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-xs font-medium text-gray-700">Physical Cosmetic Grade *</label>
+                    <select
+                      value={physicalCondition}
+                      onChange={(e) => setPhysicalCondition(e.target.value)}
+                      className="w-full border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-black focus:outline-none"
+                    >
+                      <option value="Flawless / Mint Condition">Grade A+ (Mint / Minimal marks)</option>
+                      <option value="Minor Micro-Marks / Normal Studio Wear">Grade A (Minor micro-marks / Normal studio use)</option>
+                      <option value="Visible Cosmetic Scuffs">Grade B (Visible body scuffs / 100% functional)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="space-y-1">
+                    <label className="text-xs font-medium text-gray-700">Sensor & Functional Condition</label>
+                    <select
+                      value={functionalCondition}
+                      onChange={(e) => setFunctionalCondition(e.target.value)}
+                      className="w-full border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-black focus:outline-none"
+                    >
+                      <option value="100% Operational & Calibrated">100% Operational & Clean Sensor</option>
                       <option value="Operational with minor quirk">Operational with minor quirk</option>
                     </select>
                   </div>
@@ -563,11 +810,11 @@ function SellFormContent() {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-gray-700">Included Accessories *</label>
+                  <label className="text-xs font-medium text-gray-700">Included Accessories & Extras *</label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Original box, batteries, charger, top handle, mount caps"
+                    placeholder="e.g. 3 batteries, dual charger, cage, original box, neck strap"
                     value={accessoriesIncluded}
                     onChange={(e) => setAccessoriesIncluded(e.target.value)}
                     className="w-full border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-black focus:outline-none"
