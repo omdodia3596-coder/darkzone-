@@ -167,13 +167,8 @@ export default function ContactPage() {
               ) : (
                 <form
                   onSubmit={handleSubmit}
-                  name="contact"
-                  method="POST"
-                  data-netlify="true"
                   className="space-y-5"
                 >
-                  <input type="hidden" name="form-name" value="contact" />
-
                   {errorMsg && (
                     <div className="p-3 border border-red-200 bg-red-50 text-red-800 text-xs flex items-center gap-2">
                       <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
