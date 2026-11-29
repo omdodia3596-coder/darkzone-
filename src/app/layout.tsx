@@ -48,6 +48,7 @@ const jsonLd = {
       "@id": `${siteUrl}/#organization`,
       name: "DARKZONE TECHNOLOGIES LTD.",
       url: siteUrl,
+      email: "darkzone.techn@gmail.com",
       foundingDate: "2016",
       description:
         "Pan India technology equipment trading company specializing in aerial systems, cinema cameras, optics, gimbals, and video production hardware.",

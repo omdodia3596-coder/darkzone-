@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { BUSINESS_CATEGORIES } from "@/lib/constants";
-import { ArrowRight, Check, ShieldCheck, Phone, MapPin } from "lucide-react";
+import { ArrowRight, Check, ShieldCheck, Mail, Phone, MapPin } from "lucide-react";
 
 export default function HomePage() {
   return (
@@ -406,6 +406,12 @@ export default function HomePage() {
               </p>
 
               <div className="pt-2 space-y-2 text-xs font-mono text-gray-700">
+                <div className="flex items-center gap-2.5">
+                  <Mail className="w-4 h-4 text-[#D9222A]" />
+                  <a href="mailto:darkzone.techn@gmail.com" className="hover:underline text-gray-900 font-semibold">
+                    darkzone.techn@gmail.com
+                  </a>
+                </div>
                 <div className="flex items-center gap-2.5">
                   <MapPin className="w-4 h-4 text-[#D9222A]" />
                   <span>DARKZONE TECHNOLOGIES LTD. · Westgate Business Bay, S.G. Highway, Ahmedabad</span>

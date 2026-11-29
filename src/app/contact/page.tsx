@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Phone, MapPin, Building2, CheckCircle2 } from "lucide-react";
+import { Mail, Phone, MapPin, Building2, CheckCircle2 } from "lucide-react";
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
@@ -52,6 +52,24 @@ export default function ContactPage() {
               </div>
 
               <div className="space-y-4 text-sm">
+                <div className="p-5 border border-gray-200 bg-gray-50 flex items-start gap-3.5">
+                  <Mail className="w-5 h-5 text-gray-800 shrink-0 mt-0.5" />
+                  <div>
+                    <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                      Official Corporate Email
+                    </div>
+                    <a
+                      href="mailto:darkzone.techn@gmail.com"
+                      className="text-sm font-bold text-gray-950 mt-0.5 block hover:underline"
+                    >
+                      darkzone.techn@gmail.com
+                    </a>
+                    <div className="text-xs text-gray-500 mt-0.5">
+                      Direct equipment procurement & commercial desk
+                    </div>
+                  </div>
+                </div>
+
                 <div className="p-5 border border-gray-200 bg-gray-50 flex items-start gap-3.5">
                   <Building2 className="w-5 h-5 text-gray-800 shrink-0 mt-0.5" />
                   <div>

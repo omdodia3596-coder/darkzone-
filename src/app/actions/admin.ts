@@ -14,7 +14,7 @@ import { supabase } from "@/lib/supabase";
 const SESSION_COOKIE_NAME = "darkzone_admin_session";
 const MASTER_USERNAME = process.env.ADMIN_USERNAME || "ADMIN";
 const MASTER_PASSWORD = process.env.ADMIN_PASSWORD || "OLXDRONEBUYER";
-const MASTER_EMAIL = process.env.ADMIN_EMAIL || "owner@darkzone.in";
+const MASTER_EMAIL = process.env.ADMIN_EMAIL || "darkzone.techn@gmail.com";
 const MASTER_FALLBACK_PASSWORD = "DarkzoneTrading2016#";
 
 export async function adminLoginAction(formData: FormData) {

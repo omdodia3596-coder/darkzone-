@@ -24,6 +24,13 @@ export default function Footer() {
               Established 2016. Operating across Maharashtra, Delhi & Gujarat.
               <br />
               Professional technology equipment trading, procurement and valuation.
+              <br />
+              <a
+                href="mailto:darkzone.techn@gmail.com"
+                className="text-gray-900 font-semibold hover:underline mt-1.5 inline-block"
+              >
+                darkzone.techn@gmail.com
+              </a>
             </p>
           </div>
 
