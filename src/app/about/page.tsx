@@ -59,8 +59,8 @@ export default function AboutPage() {
                   <div className="text-xs text-gray-500 mt-1">Established trading desk in India</div>
                 </div>
                 <div className="p-4 border border-gray-200 bg-gray-50">
-                  <div className="font-bold text-gray-950">Pan India Network</div>
-                  <div className="text-xs text-gray-500 mt-1">Insured logistics & direct handover</div>
+                  <div className="font-bold text-gray-950">MH · DL · GJ Desks</div>
+                  <div className="text-xs text-gray-500 mt-1">Operating all over Maharashtra, Delhi & Gujarat</div>
                 </div>
               </div>
             </div>

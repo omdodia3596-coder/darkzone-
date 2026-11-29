@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Mail, Phone, MessageSquare, MapPin, CheckCircle2 } from "lucide-react";
+import { Phone, MapPin, Building2, CheckCircle2 } from "lucide-react";
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
@@ -48,66 +48,51 @@ export default function ContactPage() {
             <div className="lg:col-span-5 space-y-8">
               <div>
                 <h2 className="text-xl font-bold text-gray-950">Trading Desk Information</h2>
-                <p className="text-xs text-gray-500 mt-1">Official communication channels across India:</p>
+                <p className="text-xs text-gray-500 mt-1">Official trading desk and operations hub:</p>
               </div>
 
               <div className="space-y-4 text-sm">
-                <div className="p-4 border border-gray-200 bg-gray-50 flex items-start gap-3">
-                  <Mail className="w-5 h-5 text-gray-700 shrink-0 mt-0.5" />
+                <div className="p-5 border border-gray-200 bg-gray-50 flex items-start gap-3.5">
+                  <Building2 className="w-5 h-5 text-gray-800 shrink-0 mt-0.5" />
                   <div>
                     <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                      Official Email
+                      Corporate Office & Operations Hub
                     </div>
-                    <div className="text-sm font-medium text-gray-900 mt-0.5">contact@darkzone.in</div>
-                  </div>
-                </div>
-
-                <a
-                  href="https://wa.me/?text=Hello%20DARKZONE%20Technologies%2C%20I%20have%20an%20equipment%20enquiry."
-                  target="_blank"
-                  rel="noreferrer"
-                  className="p-4 border border-gray-200 bg-gray-50 flex items-start gap-3 hover:border-black transition-colors block"
-                >
-                  <MessageSquare className="w-5 h-5 text-gray-700 shrink-0 mt-0.5" />
-                  <div>
-                    <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                      Business WhatsApp
+                    <div className="text-sm font-bold text-gray-950 mt-0.5">
+                      DARKZONE TECHNOLOGIES LTD.
                     </div>
-                    <div className="text-sm font-medium text-gray-900 mt-0.5">
-                      Direct WhatsApp Trading Desk →
-                    </div>
-                    <div className="text-[11px] text-gray-500 mt-0.5">
-                      Fast response for fleet & equipment valuation
-                    </div>
-                  </div>
-                </a>
-
-                <div className="p-4 border border-gray-200 bg-gray-50 flex items-start gap-3">
-                  <Phone className="w-5 h-5 text-gray-700 shrink-0 mt-0.5" />
-                  <div>
-                    <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                      Operating Hours
-                    </div>
-                    <div className="text-sm font-medium text-gray-900 mt-0.5">
-                      Corporate Trading Desk
-                    </div>
-                    <div className="text-[11px] text-gray-500 mt-0.5">
-                      Monday to Saturday, 10:00 AM – 7:00 PM IST
+                    <div className="text-xs text-gray-600 mt-1 leading-relaxed">
+                      9th Floor, Westgate Business Bay, S.G. Highway, Makarba, Ahmedabad, Gujarat 380051
                     </div>
                   </div>
                 </div>
 
-                <div className="p-4 border border-gray-200 bg-gray-50 flex items-start gap-3">
-                  <MapPin className="w-5 h-5 text-gray-700 shrink-0 mt-0.5" />
+                <div className="p-5 border border-gray-200 bg-gray-50 flex items-start gap-3.5">
+                  <MapPin className="w-5 h-5 text-gray-800 shrink-0 mt-0.5" />
                   <div>
                     <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
                       Operational Reach
                     </div>
-                    <div className="text-sm font-medium text-gray-900 mt-0.5">
-                      DARKZONE TECHNOLOGIES LTD.
+                    <div className="text-sm font-bold text-gray-950 mt-0.5">
+                      Direct Commercial Desks
                     </div>
-                    <div className="text-xs text-gray-500 mt-0.5">
-                      Pan India Network · Primary Logistics Hubs: Mumbai, Delhi-NCR, Bengaluru, Hyderabad, Chennai, Kolkata
+                    <div className="text-xs text-gray-600 mt-1">
+                      Operating all over Maharashtra, Delhi, and Gujarat.
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-5 border border-gray-200 bg-gray-50 flex items-start gap-3.5">
+                  <Phone className="w-5 h-5 text-gray-800 shrink-0 mt-0.5" />
+                  <div>
+                    <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                      Trading Desk Hours
+                    </div>
+                    <div className="text-sm font-bold text-gray-950 mt-0.5">
+                      Corporate Trading Operations
+                    </div>
+                    <div className="text-xs text-gray-600 mt-1">
+                      Monday to Saturday, 10:00 AM – 7:00 PM IST
                     </div>
                   </div>
                 </div>

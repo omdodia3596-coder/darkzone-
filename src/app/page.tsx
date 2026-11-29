@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { BUSINESS_CATEGORIES } from "@/lib/constants";
-import { ArrowRight, Check, ShieldCheck, Mail, Phone, MapPin } from "lucide-react";
+import { ArrowRight, Check, ShieldCheck, Phone, MapPin } from "lucide-react";
 
 export default function HomePage() {
   return (
@@ -29,8 +29,8 @@ export default function HomePage() {
 
               <p className="text-base sm:text-lg text-gray-600 leading-relaxed max-w-xl font-normal">
                 Connecting people with professional imaging equipment, aerial systems and modern
-                technology. Operating nationwide across India with verified physical diagnostics and
-                direct commercial settlement.
+                technology. Operating all over Maharashtra, Delhi, and Gujarat with verified physical
+                diagnostics and direct commercial settlement.
               </p>
 
               <div className="pt-2 flex flex-wrap gap-4">
@@ -51,7 +51,7 @@ export default function HomePage() {
               <div className="pt-8 border-t border-gray-200 grid grid-cols-3 gap-4 text-xs font-mono text-gray-500 uppercase tracking-wider">
                 <div>
                   <span className="block text-gray-950 font-bold text-sm">2016</span>
-                  <span className="text-[11px] text-gray-500">Pan India</span>
+                  <span className="text-[11px] text-gray-500">MH · DL · GJ</span>
                 </div>
                 <div>
                   <span className="block text-gray-950 font-bold text-sm">100%</span>
@@ -407,16 +407,12 @@ export default function HomePage() {
 
               <div className="pt-2 space-y-2 text-xs font-mono text-gray-700">
                 <div className="flex items-center gap-2.5">
-                  <Mail className="w-4 h-4 text-[#D9222A]" />
-                  <span>contact@darkzone.in</span>
+                  <MapPin className="w-4 h-4 text-[#D9222A]" />
+                  <span>DARKZONE TECHNOLOGIES LTD. · Westgate Business Bay, S.G. Highway, Ahmedabad</span>
                 </div>
                 <div className="flex items-center gap-2.5">
                   <Phone className="w-4 h-4 text-[#D9222A]" />
-                  <span>+91 [Direct Trading Desk Phone]</span>
-                </div>
-                <div className="flex items-center gap-2.5">
-                  <MapPin className="w-4 h-4 text-[#D9222A]" />
-                  <span>DARKZONE TECHNOLOGIES LTD. · Operating Pan India</span>
+                  <span>Operating all over Maharashtra, Delhi, and Gujarat</span>
                 </div>
               </div>
             </div>

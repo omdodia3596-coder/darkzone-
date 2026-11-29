@@ -21,7 +21,7 @@ export default function Footer() {
             <p className="text-xs text-gray-500 leading-relaxed">
               DARKZONE TECHNOLOGIES LTD.
               <br />
-              Established 2016. Operating Pan India.
+              Established 2016. Operating across Maharashtra, Delhi & Gujarat.
               <br />
               Professional technology equipment trading, procurement and valuation.
             </p>
@@ -116,8 +116,8 @@ export default function Footer() {
                   Submit Equipment to Sell →
                 </Link>
               </li>
-              <li className="pt-2 text-gray-400">
-                Operating across Mumbai, Delhi-NCR, Bengaluru, Hyderabad, Chennai, Kolkata.
+              <li className="pt-2 text-gray-500 font-medium">
+                Operating all over Maharashtra, Delhi, and Gujarat.
               </li>
             </ul>
           </div>
