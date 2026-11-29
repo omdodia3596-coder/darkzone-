@@ -91,18 +91,20 @@ function BuyFormContent() {
     message: string;
   } | null>(null);
 
-  useEffect(() => {
-    if (categoryParam && ["drones", "cameras", "lenses", "photography", "gimbals", "video"].includes(categoryParam)) {
-      setCategory(categoryParam);
-    }
-  }, [categoryParam]);
-
-  useEffect(() => {
-    const available = CATEGORY_BRANDS[category];
+  const handleCategoryChange = (newCat: ProductCategory) => {
+    setCategory(newCat);
+    const available = CATEGORY_BRANDS[newCat];
     if (available && available.length > 0) {
       setBrand(available[0]);
     }
-  }, [category]);
+    setCustomBrand("");
+  };
+
+  useEffect(() => {
+    if (categoryParam && ["drones", "cameras", "lenses", "photography", "gimbals", "video"].includes(categoryParam)) {
+      handleCategoryChange(categoryParam);
+    }
+  }, [categoryParam]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -216,14 +218,17 @@ function BuyFormContent() {
                 <button
                   type="button"
                   key={c.id}
-                  onClick={() => setCategory(c.id as ProductCategory)}
-                  className={`p-3 text-left border text-xs font-medium transition-colors ${
+                  onClick={() => handleCategoryChange(c.id as ProductCategory)}
+                  className={`p-3 text-left border text-xs font-medium transition-all ${
                     category === c.id
-                      ? "border-black bg-gray-50 text-black font-semibold"
-                      : "border-gray-200 text-gray-600 hover:border-gray-400"
+                      ? "border-black bg-black text-white font-semibold shadow-sm ring-1 ring-black"
+                      : "border-gray-200 text-gray-700 bg-white hover:border-gray-400 hover:bg-gray-50"
                   }`}
                 >
-                  {c.name}
+                  <div className="flex items-center justify-between">
+                    <span>{c.name}</span>
+                    {category === c.id && <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0 ml-1" />}
+                  </div>
                 </button>
               ))}
             </div>
@@ -231,18 +236,27 @@ function BuyFormContent() {
 
           {/* Step 2: Specifications */}
           <div className="border border-gray-200 bg-white p-6 space-y-4">
-            <div className="border-b border-gray-100 pb-3">
-              <span className="text-xs font-bold text-gray-400 uppercase">Step 2</span>
-              <h3 className="text-lg font-bold text-gray-950">Equipment Specifications</h3>
+            <div className="border-b border-gray-100 pb-3 flex items-center justify-between">
+              <div>
+                <span className="text-xs font-bold text-gray-400 uppercase">Step 2</span>
+                <h3 className="text-lg font-bold text-gray-950">Equipment Specifications</h3>
+              </div>
+              <span className="text-xs text-gray-500 font-medium capitalize">Category: {category}</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1">
-                <label className="text-xs font-medium text-gray-700">Brand / Manufacturer *</label>
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold text-gray-800">Brand / Manufacturer *</label>
+                  <span className="text-[11px] text-gray-500">{(CATEGORY_BRANDS[category] || []).length} options</span>
+                </div>
                 <select
                   value={brand}
-                  onChange={(e) => setBrand(e.target.value)}
-                  className="w-full border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-black focus:outline-none"
+                  onChange={(e) => {
+                    setBrand(e.target.value);
+                    if (e.target.value !== "Other") setCustomBrand("");
+                  }}
+                  className="w-full border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 font-medium focus:border-black focus:outline-none"
                 >
                   {CATEGORY_BRANDS[category].map((b) => (
                     <option key={b} value={b}>
@@ -250,10 +264,33 @@ function BuyFormContent() {
                     </option>
                   ))}
                 </select>
+
+                {/* Quick Brand selection chips */}
+                <div className="flex flex-wrap gap-1 pt-1">
+                  {CATEGORY_BRANDS[category].map((b) => (
+                    <button
+                      key={b}
+                      type="button"
+                      onClick={() => {
+                        setBrand(b);
+                        if (b !== "Other") setCustomBrand("");
+                      }}
+                      className={`px-2 py-0.5 text-[11px] border font-medium transition-colors ${
+                        brand === b
+                          ? "border-black bg-black text-white"
+                          : "border-gray-200 bg-gray-50 text-gray-700 hover:border-gray-400"
+                      }`}
+                    >
+                      {b}
+                    </button>
+                  ))}
+                </div>
+
                 {brand === "Other" && (
                   <input
                     type="text"
-                    placeholder="Specify manufacturer"
+                    required
+                    placeholder="Specify manufacturer name"
                     value={customBrand}
                     onChange={(e) => setCustomBrand(e.target.value)}
                     className="mt-2 w-full border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-black focus:outline-none"
@@ -261,12 +298,12 @@ function BuyFormContent() {
                 )}
               </div>
 
-              <div className="space-y-1">
-                <label className="text-xs font-medium text-gray-700">Exact Model Requirement *</label>
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-gray-800">Exact Model Requirement *</label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Sony FX6 Body or Inspire 3"
+                  placeholder="e.g. Sony FX6 Body, DJI Inspire 3 Combo..."
                   value={model}
                   onChange={(e) => setModel(e.target.value)}
                   className="w-full border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-black focus:outline-none"
