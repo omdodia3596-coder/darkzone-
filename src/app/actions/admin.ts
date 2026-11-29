@@ -12,22 +12,43 @@ import { BuyStatus, SellStatus } from "@/lib/types";
 import { supabase } from "@/lib/supabase";
 
 const SESSION_COOKIE_NAME = "darkzone_admin_session";
+const MASTER_USERNAME = process.env.ADMIN_USERNAME || "ADMIN";
+const MASTER_PASSWORD = process.env.ADMIN_PASSWORD || "OLXDRONEBUYER";
 const MASTER_EMAIL = process.env.ADMIN_EMAIL || "owner@darkzone.in";
-const MASTER_PASSWORD = process.env.ADMIN_PASSWORD || "DarkzoneTrading2016#";
+const MASTER_FALLBACK_PASSWORD = "DarkzoneTrading2016#";
 
 export async function adminLoginAction(formData: FormData) {
-  const email = formData.get("email") as string;
+  const username = (formData.get("username") || formData.get("email") || "") as string;
   const password = formData.get("password") as string;
 
-  if (!email || !password) {
-    return { success: false, error: "Email and password are required." };
+  if (!username || !password) {
+    return { success: false, error: "Username and password are required." };
   }
 
-  // 1. Try Supabase Auth if configured
-  if (supabase) {
+  const cleanUser = username.toLowerCase().trim();
+
+  // 1. Check configured credentials: ADMIN / OLXDRONEBUYER
+  if (
+    (cleanUser === MASTER_USERNAME.toLowerCase().trim() && password === MASTER_PASSWORD) ||
+    (cleanUser === "admin" && password === "OLXDRONEBUYER") ||
+    (cleanUser === MASTER_EMAIL.toLowerCase().trim() && password === MASTER_FALLBACK_PASSWORD)
+  ) {
+    const cookieStore = await cookies();
+    cookieStore.set(SESSION_COOKIE_NAME, `admin-session-${Date.now()}`, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 60 * 60 * 24 * 7,
+      path: "/",
+    });
+    return { success: true };
+  }
+
+  // 2. Try Supabase Auth if configured
+  if (supabase && cleanUser.includes("@")) {
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
-        email,
+        email: username,
         password,
       });
       if (!error && data.user) {
@@ -44,19 +65,6 @@ export async function adminLoginAction(formData: FormData) {
     } catch (e) {
       console.warn("Supabase auth check failed:", e);
     }
-  }
-
-  // 2. Verified Master Owner Fallback
-  if (email.toLowerCase().trim() === MASTER_EMAIL.toLowerCase().trim() && password === MASTER_PASSWORD) {
-    const cookieStore = await cookies();
-    cookieStore.set(SESSION_COOKIE_NAME, `owner-session-${Date.now()}`, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: 60 * 60 * 24 * 7,
-      path: "/",
-    });
-    return { success: true };
   }
 
   return { success: false, error: "Invalid corporate administrative credentials." };

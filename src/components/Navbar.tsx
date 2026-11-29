@@ -12,6 +12,7 @@ const NAV_LINKS = [
   { label: "Buy Equipment", href: "/buy" },
   { label: "Sell Equipment", href: "/sell" },
   { label: "Contact", href: "/contact" },
+  { label: "Admin Panel", href: "/admin" },
 ];
 
 export default function Navbar() {

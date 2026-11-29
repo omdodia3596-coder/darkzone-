@@ -8,8 +8,8 @@ import { Lock, AlertCircle } from "lucide-react";
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("owner@darkzone.in");
-  const [password, setPassword] = useState("DarkzoneTrading2016#");
+  const [username, setUsername] = useState("ADMIN");
+  const [password, setPassword] = useState("OLXDRONEBUYER");
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
@@ -19,7 +19,7 @@ export default function AdminLoginPage() {
     setSubmitting(true);
 
     const formData = new FormData();
-    formData.append("email", email);
+    formData.append("username", username);
     formData.append("password", password);
 
     try {
@@ -63,12 +63,13 @@ export default function AdminLoginPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1">
-              <label className="text-xs font-medium text-gray-700">Email Address</label>
+              <label className="text-xs font-medium text-gray-700">Username</label>
               <input
-                type="email"
+                type="text"
                 required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="ADMIN"
                 className="w-full border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-black focus:outline-none"
               />
             </div>
@@ -80,6 +81,7 @@ export default function AdminLoginPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                placeholder="OLXDRONEBUYER"
                 className="w-full border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-black focus:outline-none"
               />
             </div>
@@ -89,14 +91,14 @@ export default function AdminLoginPage() {
               disabled={submitting}
               className="w-full py-2.5 bg-black text-white text-xs font-semibold uppercase tracking-wider hover:bg-gray-800 disabled:opacity-50 transition-colors"
             >
-              {submitting ? "Signing in..." : "Sign In"}
+              {submitting ? "Signing in..." : "Sign In to Admin Panel"}
             </button>
           </form>
 
-          <div className="pt-4 border-t border-gray-100 text-xs text-gray-500 space-y-1">
-            <div className="font-semibold text-gray-700">Default Credentials:</div>
-            <div>owner@darkzone.in</div>
-            <div>DarkzoneTrading2016#</div>
+          <div className="pt-4 border-t border-gray-100 text-xs text-gray-500 space-y-1 bg-gray-50 p-3">
+            <div className="font-semibold text-gray-700">Administrative Credentials:</div>
+            <div className="font-mono text-gray-900">Username: <strong>ADMIN</strong></div>
+            <div className="font-mono text-gray-900">Password: <strong>OLXDRONEBUYER</strong></div>
           </div>
         </div>
       </div>

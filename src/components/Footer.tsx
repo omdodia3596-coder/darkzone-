@@ -130,8 +130,8 @@ export default function Footer() {
           <div className="flex items-center space-x-6">
             <span>Corporate Trading Only · No Public E-Commerce</span>
             <span>·</span>
-            <Link href="/admin/login" className="text-gray-400 hover:text-gray-700">
-              Staff Portal
+            <Link href="/admin" className="text-gray-500 hover:text-black font-semibold">
+              Admin Panel
             </Link>
           </div>
         </div>

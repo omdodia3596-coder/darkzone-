@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 
 interface BrandLogoProps {
   className?: string;
@@ -18,19 +19,14 @@ export default function BrandLogo({
   if (layout === "compact") {
     return (
       <Link href="/" className={`inline-flex items-center select-none ${className}`} aria-label="DARKZONE Home">
-        <div className="w-9 h-9 rounded-[3px] bg-[#D9222A] flex items-center justify-center p-1.5 shadow-sm">
-          <svg viewBox="0 0 44 44" fill="none" className="w-full h-full">
-            <path
-              d="M10 8H23C29.6 8 35 13.4 35 20V24C35 30.6 29.6 36 23 36H10V8Z"
-              fill="white"
-            />
-            <path
-              d="M16 14H22C25.3 14 28 16.7 28 20V24C28 27.3 25.3 30 22 30H16V14Z"
-              fill="#D9222A"
-            />
-            <circle cx="21" cy="22" r="2.2" fill="white" />
-          </svg>
-        </div>
+        <Image
+          src="/brand/darkzone-emblem.png"
+          alt="DARKZONE"
+          width={40}
+          height={40}
+          priority
+          className="h-9 w-9 object-contain"
+        />
       </Link>
     );
   }
@@ -38,62 +34,31 @@ export default function BrandLogo({
   if (layout === "horizontal") {
     return (
       <Link href="/" className={`inline-flex items-center gap-3 select-none ${className}`}>
-        <span
-          className={`font-sans font-black text-xl tracking-[0.08em] ${
-            isLight ? "text-white" : "text-gray-950"
-          }`}
-        >
-          DARKZONE
-        </span>
-        <div className="w-[1.5px] h-4 bg-[#D9222A]" />
-        <span
-          className={`font-sans text-[9px] font-bold tracking-[0.2em] uppercase ${
-            isLight ? "text-gray-400" : "text-gray-500"
-          }`}
-        >
-          Technologies Ltd.
-        </span>
+        <Image
+          src="/brand/darkzone-logo.png"
+          alt="DARKZONE TECHNOLOGIES LTD."
+          width={180}
+          height={40}
+          priority
+          className={`h-9 w-auto object-contain ${isLight ? "brightness-0 invert" : ""}`}
+        />
       </Link>
     );
   }
 
-  // Primary: Iconic red emblem + Bold typographic wordmark
+  // Primary: High-resolution brand logo photo (red emblem + bold DARKZONE TECHNOLOGIES LTD. typography)
   return (
-    <Link href="/" className={`inline-flex items-center gap-3 select-none group ${className}`}>
-      {/* Precision Brand Red Emblem */}
-      <div className="w-9 h-9 rounded-[3px] bg-[#D9222A] flex items-center justify-center p-1.5 shrink-0 shadow-sm transition-transform duration-200 group-hover:scale-105">
-        <svg viewBox="0 0 44 44" fill="none" className="w-full h-full">
-          <path
-            d="M10 8H23C29.6 8 35 13.4 35 20V24C35 30.6 29.6 36 23 36H10V8Z"
-            fill="white"
-          />
-          <path
-            d="M16 14H22C25.3 14 28 16.7 28 20V24C28 27.3 25.3 30 22 30H16V14Z"
-            fill="#D9222A"
-          />
-          <circle cx="21" cy="22" r="2.2" fill="white" />
-        </svg>
-      </div>
-
-      {/* Typographic Identity */}
-      <div className="flex flex-col">
-        <span
-          className={`font-sans font-black text-xl tracking-[0.08em] leading-none ${
-            isLight ? "text-white" : "text-gray-950"
-          }`}
-        >
-          DARKZONE
-        </span>
-        {showSubtitle && (
-          <span
-            className={`font-sans text-[9px] font-bold tracking-[0.24em] uppercase mt-0.5 ${
-              isLight ? "text-gray-400" : "text-gray-500"
-            }`}
-          >
-            Technologies Ltd.
-          </span>
-        )}
-      </div>
+    <Link href="/" className={`inline-flex items-center select-none group ${className}`}>
+      <Image
+        src="/brand/darkzone-logo.png"
+        alt="DARKZONE TECHNOLOGIES LTD."
+        width={180}
+        height={40}
+        priority
+        className={`h-9 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02] ${
+          isLight ? "brightness-0 invert" : ""
+        }`}
+      />
     </Link>
   );
 }
