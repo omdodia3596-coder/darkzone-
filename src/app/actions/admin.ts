@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import {
   getBuyEnquiries,
   getSellSubmissions,
+  getContactMessages,
   updateBuyEnquiry,
   updateSellSubmission,
   getDashboardStats,
@@ -88,16 +89,18 @@ export async function getAdminData() {
     throw new Error("Unauthorized access");
   }
 
-  const [stats, buyList, sellList] = await Promise.all([
+  const [stats, buyList, sellList, contactList] = await Promise.all([
     getDashboardStats(),
     getBuyEnquiries(),
     getSellSubmissions(),
+    getContactMessages(),
   ]);
 
   return {
     stats,
     buyList,
     sellList,
+    contactList,
   };
 }
 

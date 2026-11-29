@@ -1,10 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Mail, Phone, MapPin, Building2, CheckCircle2 } from "lucide-react";
+import { Mail, Phone, MapPin, Building2, CheckCircle2, AlertCircle } from "lucide-react";
+import { submitContactAction } from "@/app/actions/enquiries";
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+  const [referenceNumber, setReferenceNumber] = useState("");
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -13,13 +17,30 @@ export default function ContactPage() {
     message: "",
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name || !formData.phone || !formData.message) {
-      alert("Please provide your name, phone number, and message.");
+    setErrorMsg("");
+
+    if (!formData.name || !formData.phone || !formData.message || !formData.subject) {
+      setErrorMsg("Please complete all required fields.");
       return;
     }
-    setSubmitted(true);
+
+    setSubmitting(true);
+
+    try {
+      const res = await submitContactAction(formData);
+      if (res.success && res.referenceNumber) {
+        setReferenceNumber(res.referenceNumber);
+        setSubmitted(true);
+      } else {
+        setErrorMsg(res.error || "Failed to deliver message. Please try again.");
+      }
+    } catch (err: any) {
+      setErrorMsg(err?.message || "An unexpected error occurred.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -122,23 +143,43 @@ export default function ContactPage() {
               {submitted ? (
                 <div className="py-12 text-center space-y-4">
                   <CheckCircle2 className="w-12 h-12 text-black mx-auto" />
-                  <h3 className="text-xl font-bold text-gray-950">Message Sent</h3>
-                  <p className="text-sm text-gray-600 max-w-md mx-auto">
-                    Thank you. Your message has been received by our corporate trading desk. We will
-                    respond via your provided contact details.
+                  <h3 className="text-xl font-bold text-gray-950">Inquiry Delivered</h3>
+                  {referenceNumber && (
+                    <div className="p-3 bg-gray-50 border border-gray-200 font-mono text-sm max-w-sm mx-auto">
+                      <span className="text-gray-500">Inquiry Docket: </span>
+                      <strong className="text-gray-950">{referenceNumber}</strong>
+                    </div>
+                  )}
+                  <p className="text-sm text-gray-600 max-w-md mx-auto leading-relaxed">
+                    Thank you, <strong className="text-gray-900">{formData.name}</strong>. Your communication has been registered directly with our corporate trading desk. A representative will contact you at <strong className="text-gray-900">{formData.phone}</strong>.
                   </p>
                   <button
                     onClick={() => {
                       setSubmitted(false);
                       setFormData({ name: "", email: "", phone: "", subject: "", message: "" });
+                      setReferenceNumber("");
                     }}
-                    className="mt-4 px-4 py-2 border border-gray-300 text-xs font-semibold uppercase tracking-wider text-gray-800 hover:bg-gray-50"
+                    className="mt-4 px-5 py-2.5 bg-black text-white text-xs font-semibold uppercase tracking-wider hover:bg-gray-800 transition-colors"
                   >
-                    Send Another Message
+                    Send Another Inquiry
                   </button>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-5">
+                <form
+                  onSubmit={handleSubmit}
+                  name="contact"
+                  method="POST"
+                  data-netlify="true"
+                  className="space-y-5"
+                >
+                  <input type="hidden" name="form-name" value="contact" />
+
+                  {errorMsg && (
+                    <div className="p-3 border border-red-200 bg-red-50 text-red-800 text-xs flex items-center gap-2">
+                      <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
+                      <span>{errorMsg}</span>
+                    </div>
+                  )}
                   <div>
                     <h3 className="text-lg font-bold text-gray-950">Send a Direct Message</h3>
                     <p className="text-xs text-gray-500 mt-0.5">
@@ -214,9 +255,10 @@ export default function ContactPage() {
 
                   <button
                     type="submit"
-                    className="px-6 py-3 bg-black text-white text-xs font-semibold uppercase tracking-wider hover:bg-gray-800 transition-colors"
+                    disabled={submitting}
+                    className="px-6 py-3 bg-black text-white text-xs font-semibold uppercase tracking-wider hover:bg-gray-800 disabled:opacity-50 transition-colors"
                   >
-                    Submit Message
+                    {submitting ? "Delivering..." : "Submit Message"}
                   </button>
                 </form>
               )}

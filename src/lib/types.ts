@@ -29,6 +29,18 @@ export type SellStatus =
   | "Rejected"
   | "Archived";
 
+export interface ContactMessage {
+  id: string;
+  referenceNumber: string;
+  createdAt: string;
+  name: string;
+  phone: string;
+  email?: string;
+  subject: string;
+  message: string;
+  status: "New" | "Replied" | "Archived";
+}
+
 export interface BuyEnquiry {
   id: string;
   referenceNumber: string;

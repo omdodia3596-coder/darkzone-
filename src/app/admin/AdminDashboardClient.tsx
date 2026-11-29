@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import BrandLogo from "@/components/BrandLogo";
-import { BuyEnquiry, SellSubmission, BuyStatus, SellStatus } from "@/lib/types";
+import { BuyEnquiry, SellSubmission, ContactMessage, BuyStatus, SellStatus } from "@/lib/types";
 import {
   adminLogoutAction,
   updateBuyEnquiryAction,
@@ -14,6 +14,9 @@ import {
   Search,
   X,
   ArrowRight,
+  MessageSquare,
+  Mail,
+  Phone,
 } from "lucide-react";
 
 interface AdminDashboardClientProps {
@@ -26,9 +29,11 @@ interface AdminDashboardClientProps {
       preOwnedCount: number;
       pendingReviews: number;
       completedTransactions: number;
+      totalMessages?: number;
     };
     buyList: BuyEnquiry[];
     sellList: SellSubmission[];
+    contactList?: ContactMessage[];
   };
 }
 
@@ -56,10 +61,11 @@ const SELL_STATUS_OPTIONS: SellStatus[] = [
 export default function AdminDashboardClient({ initialData }: AdminDashboardClientProps) {
   const router = useRouter();
 
-  const [activeTab, setActiveTab] = useState<"overview" | "buy" | "sell">("overview");
+  const [activeTab, setActiveTab] = useState<"overview" | "buy" | "sell" | "messages">("overview");
   const [stats, setStats] = useState(initialData.stats);
   const [buyList, setBuyList] = useState(initialData.buyList);
   const [sellList, setSellList] = useState(initialData.sellList);
+  const [contactList, setContactList] = useState<ContactMessage[]>(initialData.contactList || []);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [buyStatusFilter, setBuyStatusFilter] = useState<string>("ALL");
@@ -68,6 +74,7 @@ export default function AdminDashboardClient({ initialData }: AdminDashboardClie
 
   const [selectedBuy, setSelectedBuy] = useState<BuyEnquiry | null>(null);
   const [selectedSell, setSelectedSell] = useState<SellSubmission | null>(null);
+  const [selectedContact, setSelectedContact] = useState<ContactMessage | null>(null);
 
   const [buyStatus, setBuyStatus] = useState<BuyStatus>("New");
   const [buyNotes, setBuyNotes] = useState("");
@@ -167,6 +174,18 @@ export default function AdminDashboardClient({ initialData }: AdminDashboardClie
     return matchesSearch && matchesTier && matchesStatus;
   });
 
+  const filteredContactList = contactList.filter((c) => {
+    const q = searchQuery.toLowerCase();
+    return (
+      c.referenceNumber.toLowerCase().includes(q) ||
+      c.name.toLowerCase().includes(q) ||
+      c.phone.toLowerCase().includes(q) ||
+      Boolean(c.email && c.email.toLowerCase().includes(q)) ||
+      (c.subject && c.subject.toLowerCase().includes(q)) ||
+      c.message.toLowerCase().includes(q)
+    );
+  });
+
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900 flex flex-col font-sans">
       {/* Top Bar */}
@@ -228,10 +247,23 @@ export default function AdminDashboardClient({ initialData }: AdminDashboardClie
               {sellList.length}
             </span>
           </button>
+          <button
+            onClick={() => setActiveTab("messages")}
+            className={`text-xs font-semibold uppercase tracking-wider px-3.5 py-2 border transition-colors flex items-center gap-2 ${
+              activeTab === "messages"
+                ? "bg-black text-white border-black"
+                : "border-gray-300 text-gray-600 hover:bg-gray-100"
+            }`}
+          >
+            <span>Customer Inquiries</span>
+            <span className="px-1.5 py-0.2 bg-blue-100 text-blue-800 text-[10px] font-semibold">
+              {contactList.length}
+            </span>
+          </button>
         </div>
 
-        {/* 7 KPI Metric Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+        {/* 8 KPI Metric Cards */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
           <div className="p-3.5 border border-gray-200 bg-white">
             <div className="text-[10px] font-semibold text-gray-500 uppercase">Total Buy</div>
             <div className="text-xl font-bold text-gray-950 mt-1">{stats.totalBuy}</div>
@@ -239,6 +271,12 @@ export default function AdminDashboardClient({ initialData }: AdminDashboardClie
           <div className="p-3.5 border border-gray-200 bg-white">
             <div className="text-[10px] font-semibold text-gray-500 uppercase">Total Sell</div>
             <div className="text-xl font-bold text-gray-950 mt-1">{stats.totalSell}</div>
+          </div>
+          <div className="p-3.5 border border-gray-200 bg-white">
+            <div className="text-[10px] font-semibold text-gray-500 uppercase">Inquiries</div>
+            <div className="text-xl font-bold text-blue-700 mt-1">
+              {stats.totalMessages ?? contactList.length}
+            </div>
           </div>
           <div className="p-3.5 border border-gray-200 bg-white">
             <div className="text-[10px] font-semibold text-gray-500 uppercase">Sealed Pack</div>
@@ -266,7 +304,7 @@ export default function AdminDashboardClient({ initialData }: AdminDashboardClie
 
         {/* OVERVIEW TAB */}
         {activeTab === "overview" && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Recent Buy */}
             <div className="border border-gray-200 bg-white p-5 space-y-4">
               <div className="flex items-center justify-between border-b border-gray-100 pb-2">
@@ -336,6 +374,50 @@ export default function AdminDashboardClient({ initialData }: AdminDashboardClie
                     </div>
                   </div>
                 ))}
+              </div>
+            </div>
+
+            {/* Recent Customer Inquiries */}
+            <div className="border border-gray-200 bg-white p-5 space-y-4">
+              <div className="flex items-center justify-between border-b border-gray-100 pb-2">
+                <h3 className="font-bold text-sm text-gray-950">Latest Customer Inquiries</h3>
+                <button
+                  onClick={() => setActiveTab("messages")}
+                  className="text-xs text-gray-500 hover:text-black flex items-center gap-1"
+                >
+                  <span>View All</span>
+                  <ArrowRight className="w-3 h-3" />
+                </button>
+              </div>
+              <div className="divide-y divide-gray-100 text-xs">
+                {contactList.length === 0 ? (
+                  <div className="py-6 text-center text-gray-400 text-xs">
+                    No customer inquiries received yet.
+                  </div>
+                ) : (
+                  contactList.slice(0, 4).map((c) => (
+                    <div
+                      key={c.id}
+                      onClick={() => setSelectedContact(c)}
+                      className="py-2.5 flex items-center justify-between cursor-pointer hover:bg-gray-50 px-1"
+                    >
+                      <div className="min-w-0 pr-2">
+                        <div className="font-semibold text-gray-900 truncate">{c.name}</div>
+                        <div className="text-gray-500 text-[11px] truncate">
+                          {c.subject || c.message}
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <span className="px-2 py-0.5 bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-medium">
+                          {c.status}
+                        </span>
+                        <div className="text-gray-400 text-[10px] mt-0.5 font-mono">
+                          {c.referenceNumber}
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
           </div>
@@ -534,6 +616,119 @@ export default function AdminDashboardClient({ initialData }: AdminDashboardClie
                             className="px-2.5 py-1 border border-gray-300 text-[11px] uppercase tracking-wider hover:bg-black hover:text-white transition-colors"
                           >
                             Inspect
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+        {/* MESSAGES / INQUIRIES TAB */}
+        {activeTab === "messages" && (
+          <div className="space-y-4">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3.5 border border-gray-200 bg-white">
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
+                <input
+                  type="text"
+                  placeholder="Search docket ref, customer name, email, phone, or message contents..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full border border-gray-200 pl-9 pr-3 py-1.5 text-xs text-gray-900 focus:border-black focus:outline-none"
+                />
+              </div>
+              <div className="text-xs text-gray-500">
+                Total Inquiries: <strong className="text-gray-900">{filteredContactList.length}</strong>
+              </div>
+            </div>
+
+            <div className="border border-gray-200 bg-white overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-gray-50 border-b border-gray-200 text-gray-600 uppercase text-[11px]">
+                  <tr>
+                    <th className="p-3 font-semibold">Ref #</th>
+                    <th className="p-3 font-semibold">Date</th>
+                    <th className="p-3 font-semibold">Customer</th>
+                    <th className="p-3 font-semibold">Contact Info</th>
+                    <th className="p-3 font-semibold">Subject / Message</th>
+                    <th className="p-3 font-semibold">Status</th>
+                    <th className="p-3 text-right font-semibold">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {filteredContactList.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="p-6 text-center text-gray-500">
+                        No customer inquiries match your search.
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredContactList.map((item) => (
+                      <tr
+                        key={item.id}
+                        onClick={() => setSelectedContact(item)}
+                        className="hover:bg-gray-50 cursor-pointer"
+                      >
+                        <td className="p-3 font-mono font-medium text-gray-900 whitespace-nowrap">
+                          {item.referenceNumber}
+                        </td>
+                        <td className="p-3 text-gray-500 whitespace-nowrap">
+                          {new Date(item.createdAt).toLocaleDateString("en-IN", {
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric",
+                          })}
+                        </td>
+                        <td className="p-3 font-medium text-gray-900 whitespace-nowrap">
+                          {item.name}
+                        </td>
+                        <td className="p-3 text-gray-600">
+                          <div className="flex flex-col gap-0.5">
+                            <a
+                              href={`tel:${item.phone}`}
+                              onClick={(e) => e.stopPropagation()}
+                              className="text-black hover:underline flex items-center gap-1 font-mono text-[11px]"
+                            >
+                              <Phone className="w-3 h-3 text-gray-400" />
+                              {item.phone}
+                            </a>
+                            {item.email && (
+                              <a
+                                href={`mailto:${item.email}`}
+                                onClick={(e) => e.stopPropagation()}
+                                className="text-gray-500 hover:text-black flex items-center gap-1 text-[11px]"
+                              >
+                                <Mail className="w-3 h-3 text-gray-400" />
+                                {item.email}
+                              </a>
+                            )}
+                          </div>
+                        </td>
+                        <td className="p-3 max-w-xs">
+                          {item.subject && (
+                            <div className="font-semibold text-gray-900 truncate">
+                              {item.subject}
+                            </div>
+                          )}
+                          <div className="text-gray-600 truncate">{item.message}</div>
+                        </td>
+                        <td className="p-3 whitespace-nowrap">
+                          <span className="px-2 py-0.5 bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-medium">
+                            {item.status}
+                          </span>
+                        </td>
+                        <td className="p-3 text-right whitespace-nowrap">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedContact(item);
+                            }}
+                            className="px-2.5 py-1 border border-gray-300 text-[11px] uppercase tracking-wider hover:bg-black hover:text-white transition-colors"
+                          >
+                            Read
                           </button>
                         </td>
                       </tr>
@@ -763,6 +958,103 @@ export default function AdminDashboardClient({ initialData }: AdminDashboardClie
                   {sellUpdating ? "Saving..." : "Save Valuation"}
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* CONTACT MESSAGE MODAL */}
+      {selectedContact && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white border border-gray-200 w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 space-y-5">
+            <div className="flex items-center justify-between border-b border-gray-200 pb-3">
+              <div>
+                <span className="text-xs text-gray-400 font-mono">Inquiry Docket</span>
+                <h3 className="text-lg font-bold text-gray-950">{selectedContact.referenceNumber}</h3>
+              </div>
+              <button
+                onClick={() => setSelectedContact(null)}
+                className="text-gray-400 hover:text-black"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="p-3 bg-gray-50 border border-gray-200">
+                <span className="text-gray-500 block">Customer Name</span>
+                <span className="font-semibold text-gray-900">{selectedContact.name}</span>
+              </div>
+              <div className="p-3 bg-gray-50 border border-gray-200">
+                <span className="text-gray-500 block">Date Received</span>
+                <span className="font-semibold text-gray-900">
+                  {new Date(selectedContact.createdAt).toLocaleString("en-IN")}
+                </span>
+              </div>
+              <div className="p-3 bg-gray-50 border border-gray-200">
+                <span className="text-gray-500 block">Direct Phone</span>
+                <a
+                  href={`tel:${selectedContact.phone}`}
+                  className="font-semibold text-black underline flex items-center gap-1.5 mt-0.5"
+                >
+                  <Phone className="w-3.5 h-3.5 text-gray-500" />
+                  {selectedContact.phone}
+                </a>
+              </div>
+              <div className="p-3 bg-gray-50 border border-gray-200">
+                <span className="text-gray-500 block">Direct Email</span>
+                {selectedContact.email ? (
+                  <a
+                    href={`mailto:${selectedContact.email}`}
+                    className="font-semibold text-black underline flex items-center gap-1.5 mt-0.5 truncate"
+                  >
+                    <Mail className="w-3.5 h-3.5 text-gray-500" />
+                    {selectedContact.email}
+                  </a>
+                ) : (
+                  <span className="text-gray-400 mt-0.5 block">Not provided</span>
+                )}
+              </div>
+            </div>
+
+            {selectedContact.subject && (
+              <div className="text-xs bg-gray-50 p-3 border border-gray-200">
+                <span className="text-gray-500 font-medium block mb-1">Subject:</span>
+                <p className="font-semibold text-gray-950">{selectedContact.subject}</p>
+              </div>
+            )}
+
+            <div className="text-xs bg-gray-50 p-3 border border-gray-200 space-y-1">
+              <span className="text-gray-500 font-medium block">Message Body:</span>
+              <p className="text-gray-900 whitespace-pre-wrap leading-relaxed">
+                {selectedContact.message}
+              </p>
+            </div>
+
+            <div className="flex items-center justify-between pt-3 border-t border-gray-200">
+              <div className="flex gap-2">
+                <a
+                  href={`tel:${selectedContact.phone}`}
+                  className="px-3 py-1.5 bg-black text-white text-xs uppercase font-semibold flex items-center gap-1.5 hover:bg-gray-800"
+                >
+                  <Phone className="w-3 h-3" />
+                  Call Customer
+                </a>
+                {selectedContact.email && (
+                  <a
+                    href={`mailto:${selectedContact.email}?subject=RE: Darkzone Inquiry ${selectedContact.referenceNumber}`}
+                    className="px-3 py-1.5 border border-gray-300 text-xs uppercase font-semibold flex items-center gap-1.5 hover:bg-gray-100"
+                  >
+                    <Mail className="w-3 h-3" />
+                    Reply by Email
+                  </a>
+                )}
+              </div>
+              <button
+                onClick={() => setSelectedContact(null)}
+                className="px-3 py-1.5 border border-gray-300 text-xs uppercase"
+              >
+                Close
+              </button>
             </div>
           </div>
         </div>

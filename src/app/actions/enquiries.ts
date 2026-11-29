@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { createBuyEnquiry, createSellSubmission } from "@/lib/data-service";
+import { createBuyEnquiry, createSellSubmission, createContactMessage } from "@/lib/data-service";
 import { ProductCategory, ConditionPreference, SellConditionTier } from "@/lib/types";
 
 // Buy Validation Schema
@@ -146,6 +146,46 @@ export async function submitSellSubmissionAction(data: any) {
     return {
       success: false,
       error: error?.message || "Failed to submit equipment. Please try again.",
+    };
+  }
+}
+
+// Contact Message Validation Schema
+const contactSchema = z.object({
+  name: z.string().min(2, "Full name must be at least 2 characters"),
+  phone: z.string().min(10, "Valid phone number is required"),
+  email: z.string().email("Invalid email").optional().or(z.literal("")),
+  subject: z.string().min(1, "Subject is required"),
+  message: z.string().min(5, "Message must be at least 5 characters"),
+});
+
+export async function submitContactAction(data: any) {
+  try {
+    const validated = contactSchema.parse(data);
+
+    const msg = await createContactMessage({
+      name: validated.name,
+      phone: validated.phone,
+      email: validated.email || undefined,
+      subject: validated.subject,
+      message: validated.message,
+    });
+
+    return {
+      success: true,
+      referenceNumber: msg.referenceNumber,
+      message: "Your inquiry has been successfully delivered to our corporate trading desk.",
+    };
+  } catch (error: any) {
+    if (error instanceof z.ZodError) {
+      return {
+        success: false,
+        error: error.issues.map((i) => i.message).join(", "),
+      };
+    }
+    return {
+      success: false,
+      error: error?.message || "Failed to deliver message. Please try again.",
     };
   }
 }

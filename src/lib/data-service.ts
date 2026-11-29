@@ -1,14 +1,29 @@
 import fs from "fs";
 import path from "path";
-import { BuyEnquiry, SellSubmission, BuyStatus, SellStatus } from "./types";
+import os from "os";
+import { BuyEnquiry, SellSubmission, ContactMessage, BuyStatus, SellStatus } from "./types";
 import { supabaseAdmin, isSupabaseConfigured } from "./supabase";
 
-const DATA_DIR = path.join(process.cwd(), ".data");
+// Use writable /tmp in serverless environments (AWS Lambda / Netlify / Vercel)
+const IS_SERVERLESS = Boolean(
+  process.env.NETLIFY ||
+  process.env.AWS_LAMBDA_FUNCTION_NAME ||
+  process.env.VERCEL
+);
+const DATA_DIR = IS_SERVERLESS
+  ? path.join(os.tmpdir(), "darkzone-data")
+  : path.join(process.cwd(), ".data");
 const DATA_FILE = path.join(DATA_DIR, "submissions.json");
+const LOCAL_FALLBACK_FILE = path.join(process.cwd(), ".data", "submissions.json");
 
 interface LocalDataStore {
   buyEnquiries: BuyEnquiry[];
   sellSubmissions: SellSubmission[];
+  contactMessages?: ContactMessage[];
+}
+
+declare global {
+  var __darkzone_store: LocalDataStore | undefined;
 }
 
 const INITIAL_DATA: LocalDataStore = {
@@ -159,29 +174,73 @@ const INITIAL_DATA: LocalDataStore = {
       offerAmount: "₹3,90,000",
     },
   ],
+  contactMessages: [
+    {
+      id: "msg-101",
+      referenceNumber: "DZ-MSG-61021",
+      createdAt: new Date(Date.now() - 3600000 * 8).toISOString(),
+      name: "Siddharth Mehta",
+      phone: "+91 98251 77410",
+      email: "siddharth@ahmedabadcine.com",
+      subject: "Fleet Drone Inspection & Valuation",
+      message: "We have two DJI Matrice units coming off project in Sanand. Looking for direct valuation and handover next week.",
+      status: "New",
+    },
+  ],
 };
 
 function ensureDataFile(): LocalDataStore {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+  if (globalThis.__darkzone_store) {
+    if (!globalThis.__darkzone_store.contactMessages) {
+      globalThis.__darkzone_store.contactMessages = INITIAL_DATA.contactMessages || [];
+    }
+    return globalThis.__darkzone_store;
   }
-  if (!fs.existsSync(DATA_FILE)) {
-    fs.writeFileSync(DATA_FILE, JSON.stringify(INITIAL_DATA, null, 2), "utf-8");
-    return INITIAL_DATA;
-  }
+
+  let store: LocalDataStore = INITIAL_DATA;
+
   try {
-    const raw = fs.readFileSync(DATA_FILE, "utf-8");
-    return JSON.parse(raw);
+    if (fs.existsSync(DATA_FILE)) {
+      const raw = fs.readFileSync(DATA_FILE, "utf-8");
+      store = JSON.parse(raw);
+    } else if (fs.existsSync(LOCAL_FALLBACK_FILE)) {
+      const raw = fs.readFileSync(LOCAL_FALLBACK_FILE, "utf-8");
+      store = JSON.parse(raw);
+    }
   } catch (err) {
-    return INITIAL_DATA;
+    console.warn("Could not read disk file, using initial data:", err);
+    store = INITIAL_DATA;
   }
+
+  if (!store.contactMessages) {
+    store.contactMessages = INITIAL_DATA.contactMessages || [];
+  }
+
+  globalThis.__darkzone_store = store;
+
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    fs.writeFileSync(DATA_FILE, JSON.stringify(store, null, 2), "utf-8");
+  } catch (e) {
+    // Expected on read-only environments; in-memory store remains active
+  }
+
+  return store;
 }
 
 function saveDataFile(data: LocalDataStore): void {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+  globalThis.__darkzone_store = data;
+
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2), "utf-8");
+  } catch (err) {
+    console.warn("Disk write deferred in serverless runtime, in-memory updated.");
   }
-  fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2), "utf-8");
 }
 
 // ==================== BUY ENQUIRIES ====================
@@ -462,14 +521,49 @@ export async function updateSellSubmission(
   return current.sellSubmissions[index];
 }
 
+// ==================== CONTACT MESSAGES ====================
+
+export async function createContactMessage(
+  payload: Omit<ContactMessage, "id" | "referenceNumber" | "createdAt" | "status">
+): Promise<ContactMessage> {
+  const id = `msg-${Date.now()}`;
+  const randNum = Math.floor(10000 + Math.random() * 90000);
+  const referenceNumber = `DZ-MSG-${randNum}`;
+  const createdAt = new Date().toISOString();
+
+  const msg: ContactMessage = {
+    ...payload,
+    id,
+    referenceNumber,
+    createdAt,
+    status: "New",
+  };
+
+  const current = ensureDataFile();
+  if (!current.contactMessages) {
+    current.contactMessages = [];
+  }
+  current.contactMessages.unshift(msg);
+  saveDataFile(current);
+
+  return msg;
+}
+
+export async function getContactMessages(): Promise<ContactMessage[]> {
+  const current = ensureDataFile();
+  return current.contactMessages || [];
+}
+
 // ==================== STATS ====================
 
 export async function getDashboardStats() {
   const buyList = await getBuyEnquiries();
   const sellList = await getSellSubmissions();
+  const messagesList = await getContactMessages();
 
   const totalBuy = buyList.length;
   const totalSell = sellList.length;
+  const totalMessages = messagesList.length;
 
   const sealedPackCount = sellList.filter((s) => s.conditionTier === "sealed-pack").length;
   const openBoxCount = sellList.filter((s) => s.conditionTier === "open-box").length;
@@ -484,6 +578,7 @@ export async function getDashboardStats() {
   return {
     totalBuy,
     totalSell,
+    totalMessages,
     sealedPackCount,
     openBoxCount,
     preOwnedCount,
