@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" fill="none" width="44" height="44">
+  <!-- Precision Brand Red Emblem Ground -->
+  <rect width="44" height="44" rx="3" fill="#D9222A" />
+  <!-- Architectural D Monogram / Optical Rangefinder Frame -->
+  <path d="M12 10H22.5C28.299 10 33 14.701 33 20.5V23.5C33 29.299 28.299 34 22.5 34H12V10Z" fill="white" />
+  <!-- Inner Counter Aperture forming geometric 'D' -->
+  <path d="M17.5 15.5H22C25.0376 15.5 27.5 17.9624 27.5 21V23C27.5 26.0376 25.0376 28.5 22 28.5H17.5V15.5Z" fill="#D9222A" />
+  <!-- Center Precision Optical Focus Core -->
+  <circle cx="21" cy="22" r="2.2" fill="white" />
+</svg>

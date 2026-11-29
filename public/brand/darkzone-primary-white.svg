@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 40" fill="none" width="240" height="40">
+  <g transform="translate(0, 2)">
+    <rect width="36" height="36" rx="2.5" fill="#D9222A" />
+    <path d="M9.5 8H18C23.0 8 26.5 11.5 26.5 16.5V19.5C26.5 24.5 23.0 28 18 28H9.5V8Z" fill="white" />
+    <path d="M14 12.5H17.5C20.2 12.5 22.2 14.5 22.2 17.2V18.8C22.2 21.5 20.2 23.5 17.5 23.5H14V12.5Z" fill="#D9222A" />
+    <circle cx="17.2" cy="18" r="1.8" fill="white" />
+  </g>
+
+  <text x="48" y="24" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', sans-serif" font-size="20" font-weight="900" letter-spacing="1.8" fill="#FFFFFF">
+    DARKZONE
+  </text>
+
+  <text x="49" y="35" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', sans-serif" font-size="7.5" font-weight="700" letter-spacing="2.6" fill="#A0A0A0">
+    TECHNOLOGIES LTD.
+  </text>
+</svg>
